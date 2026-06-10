@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>디자이너를 위한 맞춤형 컬러 팔레트</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            margin: 0;
+            background-color: #f8f9fa;
+        }
+
+        h1 {
+            color: #212529;
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: #6c757d;
+            margin-bottom: 30px;
+        }
+
+        /* 컨트롤러 (선택 상자 및 버튼) */
+        .controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 40px;
+        }
+
+        select {
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            outline: none;
+            background-color: white;
+            cursor: pointer;
+        }
+
+        select:focus {
+            border-color: #007bff;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            font-size: 16px;
+            font-weight: bold;
+            background-color: #007bff;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .btn:hover {
+            background-color: #0056b3;
+        }
+
+        /* 컬러 팔레트 레이아웃 */
+        .color-container {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .color-card {
+            width: 140px;
+            height: 220px;
+            border-radius: 16px;
+            background-color: #fff;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 20px;
+            box-sizing: border-box;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .color-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 30px rgba(0,0,0,0.1);
+        }
+
+        .color-box {
+            width: 110px;
+            height: 130px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            transition: background-color 0.4s ease;
+        }
+
+        .color-code {
+            font-family: 'Courier New', Courier, monospace;
+            font-weight: bold;
+            color: #495057;
+            font-size: 15px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>전문가용 컬러 팔레트 생성기</h1>
+    <p>디자인 목적에 맞는 최적의 색상 조합을 추천합니다.</p>
+
+    <div class="controls">
+        <select id="keywordSelect" onchange="generatePalette()">
+            <option value="poster">강렬한 포스터 디자인 (Poster)</option>
+            <option value="font">가독성 높은 폰트/텍스트 (Font & Text)</option>
+            <option value="pastel">감성적인 파스텔 (Pastel)</option>
+            <option value="modern">모던 & 테크 (Modern/Minimal)</option>
+        </select>
+        <button class="btn" onclick="generatePalette()">새로고침</button>
+    </div>
+
+    <div class="color-container">
+        <div class="color-card"><div class="color-box" id="box1"></div><span class="color-code" id="code1">#FFF</span></div>
+        <div class="color-card"><div class="color-box" id="box2"></div><span class="color-code" id="code2">#FFF</span></div>
+        <div class="color-card"><div class="color-box" id="box3"></div><span class="color-code" id="code3">#FFF</span></div>
+        <div class="color-card"><div class="color-box" id="box4"></div><span class="color-code" id="code4">#FFF</span></div>
+        <div class="color-card"><div class="color-box" id="box5"></div><span class="color-code" id="code5">#FFF</span></div>
+    </div>
+
+    <script>
+        // 키워드별 색상 범위 설정 (HSL 색상 모델 활용)
+        // H(색상): 0~360, S(채도): 0~100%, L(명도): 0~100%
+        const colorRules = {
+            // 포스터: 채도가 높고 명도가 적당해 눈에 확 띄는 강렬한 색상
+            poster: () => `hsl(${Math.floor(Math.random() * 360)}, ${Math.floor(Math.random() * 20) + 80}%, ${Math.floor(Math.random() * 20) + 45}%)`,
+            
+            // 폰트: 가독성을 위해 명도가 매우 낮거나(어두움) 매우 높은(밝음) 색상 위주
+            font: () => {
+                const isDark = Math.random() > 0.3; // 70% 확률로 어두운 글자색 생성
+                const l = isDark ? Math.floor(Math.random() * 20) + 10 : Math.floor(Math.random() * 15) + 85;
+                return `hsl(${Math.floor(Math.random() * 360)}, ${Math.floor(Math.random() * 30)}%, ${l}%)`;
+            },
+            
+            // 파스텔: 채도는 낮추고 명도는 높여서 은은하고 부드러운 느낌
+            pastel: () => `hsl(${Math.floor(Math.random() * 360)}, ${Math.floor(Math.random() * 20) + 60}%, ${Math.floor(Math.random() * 15) + 80}%)`,
+            
+            // 모던/테크: 무채색 계열(그레이, 네이비)에 차가운 블루/시안 포인트
+            modern: () => {
+                const type = Math.random();
+                if (type < 0.6) { // 60% 확률로 모던한 무채색/딥네이비 계열
+                    return `hsl(${Math.random() > 0.5 ? 220 : 0}, ${Math.floor(Math.random() * 15)}%, ${Math.floor(Math.random() * 50) + 20}%)`;
+                } else { // 40% 확률로 테크 느낌의 포인트 컬러
+                    return `hsl(${Math.floor(Math.random() * 40) + 190}, ${Math.floor(Math.random() * 30) + 70}%, ${Math.floor(Math.random() * 20) + 40}%)`;
+                }
+            }
+        };
+
+        // HSL 래퍼를 16진수 HEX 코드로 변환해주는 함수 (디자이너들이 복사하기 좋게)
+        function hslToHex(hslString) {
+            // 임시 엘리먼트를 이용해 브라우저가 자동으로 HEX 변환하게 만듦
+            const ctx = document.createElement('canvas').getContext('2d');
+            ctx.fillStyle = hslString;
+            return ctx.fillStyle.toUpperCase();
+        }
+
+        // 선택된 키워드에 따라 5개 색상을 생성하는 메인 함수
+        function generatePalette() {
+            const selectedKeyword = document.getElementById('keywordSelect').value;
+            const ruleFunc = colorRules[selectedKeyword];
+
+            for (let i = 1; i <= 5; i++) {
+                const hslColor = ruleFunc();
+                const hexColor = hslToHex(hslColor);
+                
+                document.getElementById(`box${i}`).style.backgroundColor = hexColor;
+                document.getElementById(`code${i}`).innerText = hexColor;
+            }
+        }
+
+        // 초기 실행
+        window.onload = generatePalette;
+    </script>
+</body>
+</html>
